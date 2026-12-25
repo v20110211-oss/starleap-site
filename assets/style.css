@@ -642,3 +642,6 @@ input:focus,textarea:focus{border-color:rgba(0,47,167,.55);box-shadow:0 0 0 4px 
 /* 更新日志行悬停 */
 .log li{transition:padding-left .25s var(--ease),background .25s}
 .log li:hover{padding-left:8px}
+
+.form-hint{font-size:11px;color:var(--muted);line-height:1.7;max-width:42em}
+.form-status.error{color:#A3260E}
