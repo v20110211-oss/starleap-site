@@ -226,57 +226,20 @@
       if (btn) toggleTask(btn.dataset.toggle);
     });
 
-    // 联系表单：本地留档 + 发送到官方邮箱
-    const MAILBOX = ['v20110211', 'outlook.com'].join('@');
-    const formStatus = $('#formStatus');
-    const setStatus = (msg, isError) => {
-      formStatus.textContent = msg;
-      formStatus.classList.toggle('error', !!isError);
-    };
-
-    async function sendToMailbox(payload) {
-      const res = await fetch(`https://formsubmit.co/ajax/${MAILBOX}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          ...payload,
-          _subject: 'STARLEAP 官网留言',
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
-
+    // 联系表单：仅写入本机数据库
     $('#contactForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if ($('#cHoney').value) return; // 机器人
+      if ($('#cHoney').value) return;
       const name = $('#cName').value.trim();
       const contact = $('#cContact').value.trim();
       const text = $('#cMessage').value.trim();
       if (!name || !contact || !text) return;
-
-      const btn = e.target.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      setStatus('正在发送…');
-
       await DB.add('messages', { name, contact, text, ts: Date.now() });
+      e.target.reset();
+      $('#formStatus').textContent = '已保存到本机数据库，感谢留言。';
       await refreshCounts();
       if ($('#drawer').classList.contains('open')) renderDrawer();
-
-      try {
-        const out = await sendToMailbox({ 称呼: name, 联系方式: contact, 内容: text });
-        if (out && out.success === 'false') throw new Error(out.message || '发送失败');
-        e.target.reset();
-        setStatus('已发送，我们会尽快回复你。');
-        toast('留言已发送');
-      } catch (err) {
-        setStatus('发送失败，已保存在本机。也可以直接发邮件到 v20110211@outlook.com。', true);
-        toast('发送失败，已本地保存');
-      } finally {
-        btn.disabled = false;
-      }
+      toast('留言已保存');
     });
 
     // 订阅
