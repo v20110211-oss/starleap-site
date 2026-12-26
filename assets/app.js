@@ -294,21 +294,9 @@
       });
     });
 
-    // 导航滚动状态 + 阅读进度 + 章节高亮
+    // 导航滚动状态
     const nav = $('#nav');
-    const progress = $('#progress');
-    const sections = $$('main section[id]').filter((s) => $(`.nav-links a[href="#${s.id}"]`));
-    const links = $$('.nav-links a');
-    const onScroll = () => {
-      nav.classList.toggle('scrolled', window.scrollY > 8);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
-      let current = '';
-      sections.forEach((sec) => {
-        if (sec.getBoundingClientRect().top <= 140) current = sec.id;
-      });
-      links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${current}`));
-    };
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
